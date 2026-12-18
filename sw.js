@@ -1,5 +1,5 @@
-const CACHE='lifeos-v12-4.4',PDFCACHE='lifeos-pdf-4.10.38';
-const ASSETS=['./','./index.html','./app.js?v=440','./academy3.js?v=440','./manifest.webmanifest','./icon.svg'];
+const CACHE='lifeos-v12-4.7.1',PDFCACHE='lifeos-pdf-4.10.38';
+const ASSETS=['./','./index.html','./app.js?v=471','./academy3.js?v=471','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('lifeos-')&&k!==CACHE&&k!==PDFCACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;let u=new URL(e.request.url);if(u.origin===self.location.origin){e.respondWith(caches.open(CACHE).then(async c=>{if(e.request.mode==='navigate'){let index=await c.match('./index.html');if(index)return index;}let old=await c.match(e.request);if(old)return old;try{return await fetch(e.request)}catch(err){return new Response('Нет сети. Открой приложение один раз с интернетом.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}}));return}if(u.origin==='https://cdn.jsdelivr.net'&&u.pathname.startsWith('/npm/pdfjs-dist@4.10.38/'))e.respondWith(caches.open(PDFCACHE).then(async c=>{let old=await c.match(e.request);if(old)return old;let r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r}));});
